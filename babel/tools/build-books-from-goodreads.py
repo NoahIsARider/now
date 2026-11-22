@@ -8,6 +8,7 @@ row is skipped.  Non-CJK rows pass through untouched.  All rows sorted
 by (rating desc, title).  Output mirrors albums.json / films.json.
 """
 import csv
+import datetime
 import json
 import os
 import re
@@ -109,8 +110,8 @@ def main(csv_path):
         })
 
     out = {
-        'exported': '2026-10-16',
-        'source': csv_path,
+        'exported': datetime.date.today().isoformat(),
+        'source': os.path.basename(csv_path),
         'counts': {
             'total': len(kept),
             'rejected_cjk_no_translation': rejected_cjk,

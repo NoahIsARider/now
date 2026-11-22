@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-10",
+  "updated": "2026-11-22",
   "name": "noahisarider",
   "sections": [
     {
@@ -8,7 +8,7 @@
     },
     {
       "label": "watching",
-      "body": "[You Can See Everything](https://letterboxd.com/film/you-can-see-everything/)"
+      "body": "[Jim Queen](https://letterboxd.com/film/jim-queen/)"
     },
     {
       "label": "listening",
@@ -35,6 +35,7 @@
     { "date": "2026-10-17", "note": "opened nymph, a notebook blog" },
     { "date": "2026-10-30", "note": "nymph is now the games shelf" },
     { "date": "2026-11-01", "note": "watching You Can See Everything, listening to Wallsocket" },
-    { "date": "2026-11-10", "note": "two more games on the nymph shelf, Hades and Inscryption" }
+    { "date": "2026-11-10", "note": "two more games on the nymph shelf, Hades and Inscryption" },
+    { "date": "2026-11-22", "note": "fresh exports folded into every shelf, three books, five films, twelve records, and Do Not Feed the Monkeys joined the games" }
   ]
 }

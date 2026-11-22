@@ -7,6 +7,10 @@ A row is bypassed by the CJK filter iff its exact title appears here.
 """
 
 TRANSLATIONS = {
+    "都柏林人":
+        "Dubliners",
+    "快乐影子之舞":
+        "Dance of the Happy Shades",
     "人人都在说谎:赤裸裸的数据真相":
         "Everybody Lies: Big Data, New Data, and What the Internet Can Tell Us About Who We Really Are",
     "神经的逻辑：谜样的人类行为和解谜的人脑机制（从8个令人惊奇的问题开始，带你理解迷一样的人类行为） (Chinese Edition)":
