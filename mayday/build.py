@@ -174,8 +174,8 @@ the filters.</p>
 <script src="assets/app.js" defer></script>
 {footer('./')}"""
     return layout(title="MAYDAY — a films manifest",
-                  desc=("Every film I have rated, with what I wrote about it. "
-                        + TAGLINE),
+                  desc=("Everything I have watched, scored where I scored it and blank where "
+                        "I did not. " + TAGLINE),
                   p="./", path="", body=body)
 
 
@@ -186,24 +186,27 @@ def page_about(films, profile, ratings):
     liked_only = sum(1 for f in films if f["rating"] is None and f.get("liked"))
     reviewed_only = sum(1 for f in films
                         if f["rating"] is None and not f.get("liked") and f.get("review"))
+    unscored = sum(1 for f in films
+                   if f["rating"] is None and not f.get("liked") and not f.get("review"))
     body = f"""<p class="top"><a href="../">← the manifest</a><span class="selfurl">about</span></p>
 <div class="doc">
   <section>
     <h2>What this is</h2>
-    <p>{len(rated)} films I have rated, {five} of them five stars, {liked_only} I liked without
-       leaving a score, and {reviewed_only} I wrote about without scoring at all.
-       {e(TAGLINE)}</p>
+    <p>{len(films)} films I have watched. {len(rated)} carry a score of mine and {five} of those
+       are five stars. {liked_only} I liked without scoring, {reviewed_only} I wrote about without
+       scoring, and the other {unscored} I simply watched. {e(TAGLINE)}</p>
     <p>{e(profile['bio'])}</p>
   </section>
   <section>
     <h2>How a film gets in</h2>
     <ul>
-      <li>I watched it and gave it a score, or liked it without one.</li>
-      <li>I can say in one sentence what it does to a person, and {reviews} of these I have.</li>
-      <li>I would still recommend it to someone who does not share my taste.</li>
+      <li>I watched it. That is the only rule, which makes this a log rather than a selection.</li>
+      <li>The stars, the <span class="k">liked</span> and the notes are mine, and they are missing
+        where I did not give them.</li>
+      <li>Director, country and length come from Wikidata, and stay blank when there is no clean
+        match rather than being guessed.</li>
     </ul>
-    <p>Everything on this site comes out of my own Letterboxd log, which is where the rest of
-       what I have watched stays.</p>
+    <p>Everything on this site comes out of my own Letterboxd export, watch dates included.</p>
   </section>
   <section>
     <h2>Reading it</h2>
@@ -211,6 +214,7 @@ def page_about(films, profile, ratings):
       <li>the number — position on the list, highest rated first</li>
       <li>the stars — my own score: {stars(5)}, {stars(4.5)}, {stars(4)}, {stars(3.5)}, {stars(3)}</li>
       <li><span class="k">liked</span> — liked on Letterboxd without giving it a score</li>
+      <li>neither stars nor <span class="k">liked</span> — I watched it and left no score</li>
       <li>the blue address on each line — that film's page on Letterboxd, spelled out</li>
     </ul>
   </section>

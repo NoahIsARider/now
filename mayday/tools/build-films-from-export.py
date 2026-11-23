@@ -114,7 +114,11 @@ def ids_of(ent, prop):
 
 
 def label_of(ents, qid):
-    return ((ents.get(qid) or {}).get("labels", {}).get("en", {}) or {}).get("value")
+    """English label, falling back to the multilingual one: Wikidata files many
+    film titles under the 'mul' key, so an 'en'-only lookup sees an empty label."""
+    ent = ents.get(qid) or {}
+    labels = ent.get("labels", {})
+    return ((labels.get("en") or labels.get("mul") or {}).get("value"))
 
 
 FILMY = ("film", "movie", "miniseries", "television series", "animation")
