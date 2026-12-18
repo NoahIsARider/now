@@ -92,8 +92,18 @@ def fetch(url, timeout=30, tries=3):
 
 
 def save(section, payload):
+    """write the snapshot; if the items are byte-for-byte what is already on disk,
+    leave the file alone so a rebuild with no new activity keeps the tree clean."""
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, section + ".json")
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                old = json.load(fh)
+            if old.get("items") == payload.get("items"):
+                return path, False
+        except Exception:  # noqa: BLE001 - a corrupt snapshot gets overwritten
+            pass
     payload = dict(payload)
     payload["fetched"] = now_iso()
     tmp = path + ".tmp"
@@ -101,7 +111,7 @@ def save(section, payload):
         json.dump(payload, fh, ensure_ascii=False, indent=1)
         fh.write("\n")
     os.replace(tmp, path)
-    return path
+    return path, True
 
 
 def strip_tags(s):
@@ -319,9 +329,9 @@ def main(argv):
             failures += 1
             print(f"{section:8s} FAILED  {ex}  (previous snapshot kept)")
             continue
-        path = save(section, payload)
-        print(f"{section:8s} ok      {len(payload['items']):3d} items -> "
-              f"{os.path.relpath(path, ROOT)}")
+        path, changed = save(section, payload)
+        print(f"{section:8s} ok      {len(payload['items']):3d} items "
+              f"{'-> ' + os.path.relpath(path, ROOT) if changed else '(unchanged)'}")
     return 1 if failures and len(wanted | {s for s, _, _ in SOURCES}) == failures else 0
 
 
