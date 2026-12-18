@@ -1,8 +1,17 @@
 {
  "source": "https://api.steampowered.com/IPlayerService/GetOwnedGames",
  "ok": true,
- "count": 23,
+ "count": 25,
  "items": [
+  {
+   "appid": 365670,
+   "name": "Blender",
+   "hours": 23.1,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-09-09",
+   "url": "https://store.steampowered.com/app/365670/",
+   "icon": "48733cd333eea6e40711a1b9c6dde32ffe363ced"
+  },
   {
    "appid": 1931770,
    "name": "Chants of Sennaar",
@@ -121,6 +130,15 @@
    "icon": "7bf44c4e301a0f6fae78f697b39b5a1268223945"
   },
   {
+   "appid": 2767030,
+   "name": "Marvel Rivals",
+   "hours": 0.3,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-07-31",
+   "url": "https://store.steampowered.com/app/2767030/",
+   "icon": "839b4712925b95702ca56e0c4d399adf54f4d617"
+  },
+  {
    "appid": 1057090,
    "name": "Ori and the Will of the Wisps",
    "hours": 5.5,
@@ -211,5 +229,5 @@
    "icon": "f71d2d0caa02bf35eafb5031a3d50c034a389605"
   }
  ],
- "fetched": "2026-12-18T03:49:51Z"
+ "fetched": "2026-12-18T03:56:42Z"
 }

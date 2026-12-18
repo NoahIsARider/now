@@ -282,9 +282,12 @@ def fetch_steam():
     key = steam_key()
     if not key:
         raise RuntimeError("no Steam Web API key (~/.steam-api-key or $STEAM_API_KEY)")
+    # include_played_free_games: the Steam profile counts 23 "in library", but Blender
+    # and Marvel Rivals carry playtime here and Noah wrote a note for Marvel Rivals, so
+    # the shelf takes the wider list (25) to keep the notes on its own games.
     url = ("https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/"
            f"?key={key}&steamid={STEAM_ID}&include_appinfo=1"
-           "&format=json")
+           "&include_played_free_games=1&format=json")
     data = json.loads(fetch(url).decode("utf-8", "replace"))
     games = data.get("response", {}).get("games") or []
     if not games:
