@@ -3,6 +3,9 @@ name: pages
 on:
   push:
     branches: [master]
+  # the shelves are feeds now: a daily rebuild is what keeps them current
+  schedule:
+    - cron: '23 4 * * *'   # 04:23 UTC = 12:23 in Guangzhou
   workflow_dispatch:
 
 permissions:
@@ -23,10 +26,21 @@ jobs:
         with:
           python-version: '3.13'
       - name: Build the site
+        env:
+          GOODREADS_USER_ID: ${{ vars.GOODREADS_USER_ID }}
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
         run: python build.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      - name: Publish the same build to sourcehut pages
+        env:
+          SRHT_TOKEN: ${{ secrets.SRHT_TOKEN }}
+        run: |
+          tar -C site -czf site.tar.gz .
+          curl -fsS -H "Authorization: Bearer $SRHT_TOKEN" \
+            -F content=@site.tar.gz \
+            https://pages.sr.ht/publish/noahisarider.srht.site
 
   deploy:
     needs: build

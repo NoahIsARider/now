@@ -161,6 +161,40 @@ def build_section(directory):
         subprocess.run([sys.executable, script], check=True)
 
 
+def apply_feed_lines(now):
+    """the two one-line pointers on the front page follow the feed snapshots, so the
+    now page never needs an edit just because the last film or record changed."""
+    def items(name):
+        path = os.path.join(ROOT, "feeds", name + ".json")
+        if not os.path.exists(path):
+            return None
+        return json.load(open(path, encoding="utf-8")).get("items")
+
+    films = items("mayday")
+    albums = items("shkb")
+    for s in now["sections"]:
+        if s.get("label") == "watching" and films:
+            f = films[0]
+            if f.get("title") and f.get("url"):
+                s["body"] = f"[{f['title']}]({f['url']})"
+        elif s.get("label") == "listening" and albums:
+            a = next((x for x in albums if x.get("kind") == "release"), None)
+            if a:
+                s["body"] = f"[{a['album']}]({a['url']})"
+
+
+def refresh_feeds():
+    """ask Letterboxd, record.club, Goodreads and Steam for a fresh snapshot before
+    building. A source that fails keeps its previous snapshot and the build goes on,
+    so a page is never emptied by a bad morning on the other side."""
+    if os.environ.get("SKIP_FEEDS"):
+        print("feeds: skipped (SKIP_FEEDS set)")
+        return
+    script = os.path.join(ROOT, "tools", "fetch_feeds.py")
+    if os.path.exists(script):
+        subprocess.run([sys.executable, script])
+
+
 def favicon():
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
             '<text x="16" y="24" text-anchor="middle" fill="#000"'
@@ -171,6 +205,8 @@ def favicon():
 def main():
     now = json.load(open(DATA, encoding="utf-8"))
     build_date = date.today().isoformat()
+    refresh_feeds()
+    apply_feed_lines(now)
 
     if os.path.isdir(SRC):
         shutil.rmtree(SRC)
@@ -190,6 +226,7 @@ def main():
         f"  <url><loc>{SITE_URL}/</loc></url>\n"
         f"  <url><loc>{SITE_URL}/MAYDAY/</loc></url>\n"
         f"  <url><loc>{SITE_URL}/MAYDAY/about/</loc></url>\n"
+        f"  <url><loc>{SITE_URL}/MAYDAY/manifest/</loc></url>\n"
         f"  <url><loc>{SITE_URL}/shkb/</loc></url>\n"
         f"  <url><loc>{SITE_URL}/babel/</loc></url>\n"
         f"  <url><loc>{SITE_URL}/nymph/</loc></url>\n</urlset>\n")

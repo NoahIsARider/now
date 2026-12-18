@@ -44,7 +44,7 @@ TRANSLATIONS = {
     "与陈词滥调一战":
         "The War Against Cliche: Essays and Reviews 1971-2000",
     "为什么你看不懂抽象画？：先锋艺术的脑科学原理":
-        "The Brain: The Story of You",
+        "Reductionism in Art and Brain Science: Bridging the Two Cultures",
     "宠物公墓":
         "Pet Sematary",
     "第二十二条军规":
@@ -68,7 +68,7 @@ TRANSLATIONS = {
     "延伸的表型":
         "The Extended Phenotype",
     "智人之上 (Chinese Edition)":
-        "Unstoppable Us, Volume 1",
+        "Nexus: A Brief History of Information Networks from the Stone Age to AI",
     "索拉里斯星":
         "Solaris",
     "视觉文化的基体(与德勒兹探讨电影理论)/拜德雅视觉文化丛书":
@@ -145,6 +145,8 @@ TRANSLATIONS = {
         "Stoner",
     "爱神之泪":
         "Tears of Eros",
+    "地球上最后的夜晚":
+        "Last Evenings on Earth",
 }
 
 
@@ -179,6 +181,8 @@ AUTHOR_TRANSLATIONS = {
     "阿维纳什・K・迪克西特": "Avinash K. Dixit",
     "阿维纳什·K·迪克西特，巴里·J·奈尔伯夫": "Avinash K. Dixit, Barry J. Nalebuff",
     "毛利嘉孝": "Takahiro Mouri",
+    "尤瓦尔-赫拉利": "Yuval Noah Harari",
+    "尤瓦尔·赫拉利": "Yuval Noah Harari",
 
     # CJK + translator / country prefix / channel noise → strip to real author
     "姚向辉 (译者) 雷蒙德\u2022钱德勒 (作者)": "Raymond Chandler",

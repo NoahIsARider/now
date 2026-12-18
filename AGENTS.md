@@ -4,17 +4,36 @@
 
 | Task | Command |
 |------|---------|
-| Build whole site | `python build.py` |
+| Build whole site (refreshes the four feeds first) | `python build.py` |
+| Build with no network, from the committed snapshots | `SKIP_FEEDS=1 python build.py` |
+| Refresh only the feeds | `python tools/fetch_feeds.py [babel mayday shkb nymph]` |
 | Local preview | `python -m http.server 8799 --directory site` |
 | Rebuild books data | `python babel/tools/build-books-from-goodreads.py <goodreads_library_export.csv>` |
 
 No package manager, no lint config, no tests. Python 3 standard library only.
 
+## The shelves are feeds
+
+`tools/fetch_feeds.py` writes `feeds/<section>.json` for babel (Goodreads shelf
+widget), MAYDAY (Letterboxd RSS), shkb (record.club RSS) and nymph (Steam
+`GetOwnedGames`). `build.py` runs it before building; a source that fails keeps its
+old snapshot so a page is never emptied. `feeds/*.json` are committed on purpose.
+
+Secrets never enter the repo: `~/.steam-api-key` or `$STEAM_API_KEY` for Steam, and
+`GOODREADS_USER_ID` (the numeric id, not the profile slug) for Goodreads. Without them
+those two shelves fall back to the old hand-baked data (`babel/data/books.json`,
+`nymph/data/games.json`). Letterboxd and record.club need no credential;
+on Noah's machine they only answer through `http_proxy/https_proxy=127.0.0.1:7890`.
+The old full film manifest is still built, frozen, at `/MAYDAY/manifest/`.
+
 ## Deploy — sr.ht is canonical, GitHub and GitLab build themselves
 
-`https://noahisarider.srht.site` is the only copy of this site that is uploaded by hand.
-`.github/workflows/pages.yml` and `.gitlab-ci.yml` rebuild the same commit on push, so a
-content change ships to all three mirrors with one `git push` each and no manual import.
+`https://noahisarider.srht.site` is the canonical copy. `.github/workflows/pages.yml`
+and `.gitlab-ci.yml` rebuild the same commit on push, so a content change ships to all
+three mirrors with one `git push` each and no manual import. The GitHub workflow also
+runs on a daily cron (04:23 UTC) and, after building, uploads the same tarball to
+pages.sr.ht with the `SRHT_TOKEN` secret — that cron is what keeps the feeds fresh on
+sr.ht without a hand publish.
 
 **sr.ht:**
 

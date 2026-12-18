@@ -16,6 +16,9 @@ from datetime import date
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.normpath(os.path.join(ROOT, "..", "site", "shkb"))
 DATA = os.path.join(ROOT, "data", "albums.json")
+FEED = os.path.normpath(os.path.join(ROOT, "..", "feeds", "shkb.json"))
+RECORDCLUB = "https://record.club/noahisarider"
+LASTFM = "https://www.last.fm/user/NoahIsARider"
 ASSETS = os.path.join(ROOT, "assets")
 
 _BASE = os.environ.get("SITE_URL", "https://noahisarider.srht.site").rstrip("/")
@@ -31,6 +34,15 @@ VERDICT = "We are all bullies."
 
 def e(s):
     return html.escape(str(s if s is not None else ""), quote=True)
+
+
+MONTHS = ("january", "february", "march", "april", "may", "june", "july",
+          "august", "september", "october", "november", "december")
+
+
+def pretty_date(iso):
+    y, m, d = (int(x) for x in iso[:10].split("-"))
+    return f"{d} {MONTHS[m - 1]} {y}"
 
 
 def release_url(album):
@@ -86,7 +98,7 @@ def footer(p):
     <li><a href="{p}..">now</a></li>
     <li><a href="{e(REPO)}">source repository</a></li>
   </ul>
-  <p class="meta">compiled by noahisarider · record data from a record.club export · built {date.today().isoformat()} · no cookies, no trackers</p>
+  <p class="meta">compiled by noahisarider · activity read from record.club's feed · built {date.today().isoformat()} · no cookies, no trackers</p>
 </footer>"""
 
 
@@ -156,6 +168,54 @@ Try fewer words, or clear the score filters.</p>
                   desc=desc, p="./", path="", body=body)
 
 
+def page_feed(feed):
+    """the live depth log: the newest entries of the record.club activity feed."""
+    entries = []
+    for n, it in enumerate(feed["items"], start=1):
+        if it.get("kind") == "release":
+            name = it["album"]
+            meta = [it["artist"], f"added to {it['where'].lower()}"]
+        elif it.get("kind") == "artist":
+            name = it["artist"]
+            meta = ["followed artist"]
+        else:
+            name = it["title"]
+            meta = []
+        title_html = (f'<a href="{e(it["url"])}">{e(name)}</a>' if it.get("url")
+                      else e(name))
+        entries.append(f"""  <li class="entry">
+    <div class="no">{n:03d}</div>
+    <div>
+      <div class="head">
+        <span class="name">{title_html}</span>
+        <span class="tail"><span class="year">{e(pretty_date(it["published"]))}</span></span>
+      </div>
+      <div class="meta">{e(" · ".join(meta))}</div>
+    </div>
+  </li>""")
+
+    body = f"""<header class="mast">
+  <h1 class="mark">shkb</h1>
+  <div class="quote">
+    <p>{e(TAGLINE_A)}</p>
+    <p>{e(TAGLINE_B)}</p>
+  </div>
+  <p class="verdict">{e(VERDICT)}</p>
+  <p class="stats">The newest activity on my record.club log. The whole log lives at
+  <a href="{e(RECORDCLUB)}">record.club/noahisarider</a>, and what is playing lately at
+  <a href="{e(LASTFM)}">last.fm/user/NoahIsARider</a>.
+  Refreshed {e(pretty_date(feed['fetched']))}.</p>
+</header>
+<ol class="entries">
+{chr(10).join(entries)}
+</ol>
+{footer('./')}"""
+    desc = (f"The newest entries of my listening log, mirrored from record.club. "
+            + TAGLINE_A + " " + VERDICT)
+    return layout(title="shkb — a listening log",
+                  desc=desc, p="./", path="", body=body)
+
+
 def page_404():
     body = f"""<p class="top"><a href="/shkb/">← the depth log</a><span class="selfurl">404</span></p>
 <div class="doc">
@@ -172,13 +232,14 @@ def page_404():
 
 def main():
     data = json.load(open(DATA, encoding="utf-8"))
+    feed = json.load(open(FEED, encoding="utf-8")) if os.path.exists(FEED) else None
     albums = data["albums"]
 
     if os.path.isdir(SRC):
         shutil.rmtree(SRC)
 
     shutil.copytree(os.path.join(ASSETS, "fonts"), os.path.join(SRC, "assets", "fonts"))
-    for f in ("style.css", "app.js"):
+    for f in ("style.css",) if feed else ("style.css", "app.js"):
         shutil.copy(os.path.join(ASSETS, f), os.path.join(SRC, "assets", f))
     shutil.copy(os.path.join(ASSETS, "favicon.svg"), os.path.join(SRC, "favicon.svg"))
 
@@ -187,7 +248,7 @@ def main():
         os.makedirs(os.path.dirname(full), exist_ok=True)
         open(full, "w", encoding="utf-8").write(text)
 
-    w("index.html", page_index(data))
+    w("index.html", page_feed(feed) if feed else page_index(data))
     w("404.html", page_404())
 
     urls = [f"{SITE_URL}/"]
@@ -200,9 +261,13 @@ def main():
     pages = sum(len(fs) for _, _, fs in os.walk(SRC))
     size = sum(os.path.getsize(os.path.join(d, f))
                for d, _, fs in os.walk(SRC) for f in fs)
-    rated = sum(1 for a in albums if a["rating"] is not None)
-    print(f"built {pages} files, {size/1024:.0f} KiB into {SRC} "
-          f"({len(albums)} releases, {rated} rated, index + about)")
+    if feed:
+        print(f"built {pages} files, {size/1024:.0f} KiB into {SRC} "
+              f"({len(feed['items'])} entries from record.club, fetched {feed['fetched']})")
+    else:
+        rated = sum(1 for a in albums if a["rating"] is not None)
+        print(f"built {pages} files, {size/1024:.0f} KiB into {SRC} "
+              f"({len(albums)} releases, {rated} rated, index + about)")
 
 
 if __name__ == "__main__":

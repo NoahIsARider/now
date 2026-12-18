@@ -50,6 +50,13 @@ body {
   font-size: 11px;
   color: var(--dim);
 }
+.mast .where {
+  margin: 0 0 6px 0;
+  font-size: 13px;
+}
+.mast .where a { color: var(--link); }
+.mast .where a:visited { color: var(--visited); }
+.mast .where a:hover { color: var(--mark); }
 
 /* --- rows --- */
 .list .row {

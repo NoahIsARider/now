@@ -19,7 +19,9 @@ import shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.normpath(os.path.join(HERE, "..", "site", "nymph"))
 DATA = os.path.join(HERE, "data", "games.json")
+FEED = os.path.normpath(os.path.join(HERE, "..", "feeds", "nymph.json"))
 ASSETS = os.path.join(HERE, "assets")
+STEAM = "https://steamcommunity.com/id/NoahIsARider/"
 
 SITE_URL = os.environ.get("SITE_URL", "https://noahisarider.srht.site")
 BASE = SITE_URL.rstrip("/") + "/nymph"
@@ -85,6 +87,7 @@ def footer(depth):
             f'<a href="https://www.goodreads.com/ratkingsyndrome">goodreads</a>'
             f'<a href="https://record.club/noahisarider">record.club</a>'
             f'<a href="https://letterboxd.com/noahisarider/">letterboxd</a>'
+            f'<a href="https://steamcommunity.com/id/NoahIsARider/">steam</a>'
             f'<a href="https://sr.ht/~noahisarider/">sr.ht</a>'
             f'</footer>')
 
@@ -158,6 +161,59 @@ def page_index(data):
     return layout(f'{MARK} — games', DESC, 1, lead_html + shelf)
 
 
+MONTHS = ("january", "february", "march", "april", "may", "june", "july",
+          "august", "september", "october", "november", "december")
+
+
+def pretty_date(iso):
+    y, m, d = (int(x) for x in iso[:10].split("-"))
+    return f"{d} {MONTHS[m - 1]} {y}"
+
+
+def note_key(title):
+    return "".join(ch for ch in (title or "").lower() if ch.isalnum())
+
+
+def page_feed(feed, notes, statement):
+    """the live shelf: every game on the Steam account, alphabetical. The notes are
+    the ones Noah wrote; a game he never wrote about carries no note."""
+    games = feed["items"]
+    st = statement
+    kicker = f'{e(st["kicker"])}<span class="sep">/</span>{len(games)} games'
+    lead_html = f'''<section class="lead">
+  <p class="kicker">{kicker}</p>
+  <h1 class="title">{e(st["title"])}</h1>
+  <p class="lede">{e(st["lede"])}</p>
+  <p class="where"><a href="{e(STEAM)}">steamcommunity.com/id/NoahIsARider</a><span class="sep">/</span>{len(games)} games in the library<span class="sep">/</span>refreshed {e(pretty_date(feed["fetched"]))}</p>
+</section>'''
+
+    rows = []
+    sep = '<span class="sep">/</span>'
+    for n, g in enumerate(games, start=1):
+        bits = [f"{g['hours']:g} h",
+                "last played " + pretty_date(g["last_played"]) if g.get("last_played")
+                else "never played"]
+        note = notes.get(note_key(g["name"]))
+        inner = (f'      <span class="row-kicker">{n:03d}<span class="sep">/</span>'
+                 f'{sep.join(e(b) for b in bits)}</span>\n'
+                 f'      <span class="row-title">{e(g["name"])}</span>')
+        if note:
+            if note.get("lede"):
+                inner += f'\n      <span class="row-lede">{e(note["lede"])}</span>'
+            if note.get("note"):
+                inner += f'\n      <span class="row-note">{e(note["note"])}</span>'
+        rows.append(f'    <li><a href="{e(g["url"])}">\n{inner}\n    </a></li>')
+
+    shelf = f'''<section class="index">
+  <h2 class="label">the library</h2>
+  <ul class="rows">
+{chr(10).join(rows)}
+  </ul>
+</section>'''
+    desc = f"Every game in my Steam library, {len(games)} of them, with the hours I have put in."
+    return layout(f'{MARK} — games', desc, 1, lead_html + shelf)
+
+
 def page_404():
     body = ('<section class="lead">'
             '<p class="kicker">404</p>'
@@ -182,18 +238,28 @@ def favicon_svg():
 
 def main():
     data = json.load(open(DATA, encoding="utf-8"))
+    feed = json.load(open(FEED, encoding="utf-8")) if os.path.exists(FEED) else None
     if os.path.isdir(SRC):
         shutil.rmtree(SRC)
     os.makedirs(SRC)
     shutil.copytree(ASSETS, os.path.join(SRC, "assets"))
     open(os.path.join(SRC, "favicon.svg"), "w", encoding="utf-8").write(favicon_svg())
-    open(os.path.join(SRC, "index.html"), "w", encoding="utf-8").write(
-        page_index(data))
+    if feed:
+        notes = {note_key(g["title"]): g for g in data["games"]}
+        open(os.path.join(SRC, "index.html"), "w", encoding="utf-8").write(
+            page_feed(feed, notes, data["statement"]))
+    else:
+        open(os.path.join(SRC, "index.html"), "w", encoding="utf-8").write(
+            page_index(data))
     open(os.path.join(SRC, "404.html"), "w", encoding="utf-8").write(page_404())
 
     size = sum(os.path.getsize(os.path.join(d, f))
                for d, _, fs in os.walk(SRC) for f in fs)
-    print(f"built nymph/ — {size/1024:.0f} KiB, {len(data['games'])} game(s), one page")
+    if feed:
+        print(f"built nymph/ — {size/1024:.0f} KiB, {len(feed['items'])} games from steam "
+              f"(fetched {feed['fetched']}), one page")
+    else:
+        print(f"built nymph/ — {size/1024:.0f} KiB, {len(data['games'])} game(s), one page")
 
 
 if __name__ == "__main__":

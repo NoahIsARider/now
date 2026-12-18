@@ -1,0 +1,215 @@
+{
+ "source": "https://api.steampowered.com/IPlayerService/GetOwnedGames",
+ "ok": true,
+ "count": 23,
+ "items": [
+  {
+   "appid": 1931770,
+   "name": "Chants of Sennaar",
+   "hours": 0.1,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-07-31",
+   "url": "https://store.steampowered.com/app/1931770/",
+   "icon": "99618001a2111dd020f1fc957c5c47c0d6d5d327"
+  },
+  {
+   "appid": 1313140,
+   "name": "Cult of the Lamb",
+   "hours": 0.9,
+   "hours_2weeks": 0.9,
+   "last_played": "2026-12-14",
+   "url": "https://store.steampowered.com/app/1313140/",
+   "icon": "337223c1a97705aee1714ad9534c7d6cfabd92b0"
+  },
+  {
+   "appid": 1868140,
+   "name": "DAVE THE DIVER",
+   "hours": 8.1,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-05-17",
+   "url": "https://store.steampowered.com/app/1868140/",
+   "icon": "2f19d6889f66eae88e8b5a36727d560ec88a00cb"
+  },
+  {
+   "appid": 632470,
+   "name": "Disco Elysium",
+   "hours": 26.6,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-05-17",
+   "url": "https://store.steampowered.com/app/632470/",
+   "icon": "b681544caa931c7c1a6788e6e3e33cb42892d17c"
+  },
+  {
+   "appid": 658850,
+   "name": "Do Not Feed the Monkeys",
+   "hours": 2.5,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-11-17",
+   "url": "https://store.steampowered.com/app/658850/",
+   "icon": "f8fc175b3a866b5b32b2ddaaefdf00f0858052e3"
+  },
+  {
+   "appid": 322330,
+   "name": "Don't Starve Together",
+   "hours": 1.1,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-11-20",
+   "url": "https://store.steampowered.com/app/322330/",
+   "icon": "a80aa6cff8eebc1cbc18c367d9ab063e1553b0ee"
+  },
+  {
+   "appid": 1145360,
+   "name": "Hades",
+   "hours": 9.6,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-11-17",
+   "url": "https://store.steampowered.com/app/1145360/",
+   "icon": "8a3fca36a00883e8066263ad35dd15d77a1f9abc"
+  },
+  {
+   "appid": 1145350,
+   "name": "Hades II",
+   "hours": 0.2,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-11-25",
+   "url": "https://store.steampowered.com/app/1145350/",
+   "icon": "621d9f1cfa204c0bae07a981f41007d2cf03a56c"
+  },
+  {
+   "appid": 1373960,
+   "name": "INDIKA",
+   "hours": 0.0,
+   "hours_2weeks": 0.0,
+   "last_played": "",
+   "url": "https://store.steampowered.com/app/1373960/",
+   "icon": "3029a15f13070be45d00b1d49deffcf32d55678e"
+  },
+  {
+   "appid": 1092790,
+   "name": "Inscryption",
+   "hours": 0.0,
+   "hours_2weeks": 0.0,
+   "last_played": "",
+   "url": "https://store.steampowered.com/app/1092790/",
+   "icon": "25c02dcbabe97febe787797195099325a4d47935"
+  },
+  {
+   "appid": 638230,
+   "name": "Journey",
+   "hours": 0.2,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-09-09",
+   "url": "https://store.steampowered.com/app/638230/",
+   "icon": "8538c0cb998e844ce5c78683f322e9ca81075a34"
+  },
+  {
+   "appid": 231200,
+   "name": "Kentucky Route Zero",
+   "hours": 0.7,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-09-09",
+   "url": "https://store.steampowered.com/app/231200/",
+   "icon": "b20e61960b1b1fdab3073026336719bfa28a8cdd"
+  },
+  {
+   "appid": 701160,
+   "name": "Kingdom Two Crowns",
+   "hours": 12.8,
+   "hours_2weeks": 12.8,
+   "last_played": "2026-12-10",
+   "url": "https://store.steampowered.com/app/701160/",
+   "icon": "7bf44c4e301a0f6fae78f697b39b5a1268223945"
+  },
+  {
+   "appid": 1057090,
+   "name": "Ori and the Will of the Wisps",
+   "hours": 5.5,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-11-10",
+   "url": "https://store.steampowered.com/app/1057090/",
+   "icon": "ea50b151bb1e2c39e7bdd3ff4f8cc5e8738d6983"
+  },
+  {
+   "appid": 753640,
+   "name": "Outer Wilds",
+   "hours": 0.0,
+   "hours_2weeks": 0.0,
+   "last_played": "",
+   "url": "https://store.steampowered.com/app/753640/",
+   "icon": "8d0c2dcfc599445affcbad76a34d89478c022780"
+  },
+  {
+   "appid": 457140,
+   "name": "Oxygen Not Included",
+   "hours": 0.3,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-07-05",
+   "url": "https://store.steampowered.com/app/457140/",
+   "icon": "d37534163ebac8351e0bda0bf30f8f2174c921b6"
+  },
+  {
+   "appid": 653530,
+   "name": "Return of the Obra Dinn",
+   "hours": 0.5,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-09-28",
+   "url": "https://store.steampowered.com/app/653530/",
+   "icon": "24c6239385563bff1fccad712f27a0c1fe18349b"
+  },
+  {
+   "appid": 413150,
+   "name": "Stardew Valley",
+   "hours": 260.7,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-10-05",
+   "url": "https://store.steampowered.com/app/413150/",
+   "icon": "35d1377200084a4034238c05b0c8930451e2fb40"
+  },
+  {
+   "appid": 105600,
+   "name": "Terraria",
+   "hours": 0.2,
+   "hours_2weeks": 0.1,
+   "last_played": "2026-12-13",
+   "url": "https://store.steampowered.com/app/105600/",
+   "icon": "858961e95fbf869f136e1770d586e0caefd4cfac"
+  },
+  {
+   "appid": 1340480,
+   "name": "The Cosmic Wheel Sisterhood",
+   "hours": 4.5,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-07-07",
+   "url": "https://store.steampowered.com/app/1340480/",
+   "icon": "ac71164bc4425a5d582ed053c7bc17881bb8cc54"
+  },
+  {
+   "appid": 589780,
+   "name": "The Red Strings Club",
+   "hours": 0.0,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-05-17",
+   "url": "https://store.steampowered.com/app/589780/",
+   "icon": "228a7dd0ce6f4514430a574ba4a29cf6d0df01d0"
+  },
+  {
+   "appid": 1703340,
+   "name": "The Stanley Parable: Ultra Deluxe",
+   "hours": 0.0,
+   "hours_2weeks": 0.0,
+   "last_played": "",
+   "url": "https://store.steampowered.com/app/1703340/",
+   "icon": "f95fbb1094549fac0af15f7e905207da0e4d339d"
+  },
+  {
+   "appid": 501300,
+   "name": "What Remains of Edith Finch",
+   "hours": 0.4,
+   "hours_2weeks": 0.0,
+   "last_played": "2026-11-10",
+   "url": "https://store.steampowered.com/app/501300/",
+   "icon": "f71d2d0caa02bf35eafb5031a3d50c034a389605"
+  }
+ ],
+ "fetched": "2026-12-18T03:49:51Z"
+}

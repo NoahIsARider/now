@@ -1,8 +1,8 @@
 {
   "statement": {
-    "kicker": "shelf",
-    "title": "What I keep installed.",
-    "lede": "Not a backlog and not a ranking, only the games I still reopen."
+   "kicker": "shelf",
+   "title": "What I own on Steam.",
+   "lede": "Every game in the library, alphabetical, mirrored from Steam. The notes are the ones I wrote; a game I never wrote about carries none."
   },
   "games": [
     {

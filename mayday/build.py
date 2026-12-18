@@ -16,6 +16,7 @@ from datetime import date
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.normpath(os.path.join(ROOT, "..", "site", "MAYDAY"))
 DATA = os.path.join(ROOT, "data", "films.json")
+FEED = os.path.normpath(os.path.join(ROOT, "..", "feeds", "mayday.json"))
 ASSETS = os.path.join(ROOT, "assets")
 
 _BASE = os.environ.get("SITE_URL", "https://noahisarider.srht.site").rstrip("/")
@@ -55,6 +56,15 @@ def status(f):
 def exposed(url):
     """the link text: the address as you would read it out loud, without the scheme"""
     return soft(url.replace("https://", ""))
+
+
+MONTHS = ("january", "february", "march", "april", "may", "june", "july",
+          "august", "september", "october", "november", "december")
+
+
+def pretty_date(iso):
+    y, m, d = (int(x) for x in iso[:10].split("-"))
+    return f"{d} {MONTHS[m - 1]} {y}"
 
 
 def paras(text):
@@ -99,8 +109,8 @@ def footer(p):
     return f"""<footer class="foot">
   <p class="signal">MAYDAY MAYDAY MAYDAY</p>
   <ul>
-    <li><a href="{p}">the manifest</a></li>
-    <li><a href="{p}about/">about this list</a></li>
+    <li><a href="{p}">the films log</a></li>
+    <li><a href="{p}about/">about this page</a></li>
     <li><a href="{p}..">now</a></li>
     <li><a href="{p}../shkb/">records</a></li>
     <li><a href="{e(REPO)}">source repository</a></li>
@@ -122,7 +132,7 @@ def masthead(films, profile):
 </header>"""
 
 
-def page_index(films, profile, ratings):
+def page_manifest(films, profile, ratings, sub=False):
     entries = []
     for f in films:
         hay = " ".join(filter(None, [f["title"], str(f["year"]), f.get("director"),
@@ -156,7 +166,11 @@ def page_index(films, profile, ratings):
     chips = "".join(
         f'<button class="chip" type="button" data-rating="{r}" aria-pressed="false">'
         f'{stars(r)}</button>' for r in ratings)
-    body = masthead(films, profile) + f"""
+    pre = "../" if sub else "./"
+    frozen = (f'<p class="top"><a href="{pre}">← the films log</a>'
+              f'<span class="selfurl">manifest, frozen 22 november 2026</span></p>\n'
+              if sub else "")
+    body = frozen + masthead(films, profile) + f"""
 <section class="controls">
   <label class="field"><span class="lab">search</span>
     <input id="q" type="search" autocomplete="off"
@@ -171,76 +185,123 @@ def page_index(films, profile, ratings):
 </ol>
 <p class="empty" id="empty" hidden>Nothing here answers to that. Try fewer words, or clear
 the filters.</p>
-<script src="assets/app.js" defer></script>
-{footer('./')}"""
+<script src="{pre}assets/app.js" defer></script>
+{footer(pre)}"""
     return layout(title="MAYDAY — a films manifest",
                   desc=("Everything I have watched, scored where I scored it and blank where "
                         "I did not. " + TAGLINE),
+                  p="../" if sub else "./", path="manifest/" if sub else "", body=body)
+
+
+def page_feed(feed):
+    """the live manifest: the newest entries of the Letterboxd diary feed. Same
+    entry grammar as the full manifest, no search, no filters, no numbering past
+    the end of the page."""
+    entries = []
+    for n, f in enumerate(feed["items"], start=1):
+        meta_bits = [status(f)]
+        if f.get("watched"):
+            meta_bits.append(f"watched {pretty_date(f['watched'])}")
+        elif f.get("published"):
+            meta_bits.append(f"logged {pretty_date(f['published'])}")
+        if f.get("rewatch"):
+            meta_bits.append("rewatch")
+        meta = " · ".join(b for b in meta_bits if b)
+        review = ""
+        if f.get("review"):
+            ps = "".join(f"<p>{e(p)}</p>" for p in paras(f["review"]))
+            review = f'      <blockquote class="review">{ps}</blockquote>\n'
+        lb = f.get("url")
+        link = (f'<a class="url" href="{e(lb)}" rel="noopener">{exposed(lb)}</a>'
+                if lb else "")
+        entries.append(f"""  <li class="entry">
+    <div class="no">{n:02d}</div>
+    <div>
+      <div class="head">
+        <span class="name">{e(f['title'])}
+          <span class="year">{e(f.get('year') or '')}</span></span>
+        {link}
+      </div>
+      <div class="meta">{e(meta)}</div>
+{review}    </div>
+  </li>""")
+
+    body = f"""<header class="mast">
+  <h1 class="mark">MAYDAY</h1>
+  <p class="quote">{e(TAGLINE)}</p>
+  <p class="stats">The newest entries from my Letterboxd diary, newest first. Everything I
+  have watched, scored and written about lives at
+  <a href="{e(LETTERBOXD)}">letterboxd.com/noahisarider</a>.
+  Refreshed {e(pretty_date(feed['fetched']))}.</p>
+</header>
+<ol class="entries">
+{chr(10).join(entries)}
+</ol>
+{footer('./')}"""
+    return layout(title="MAYDAY — a films log",
+                  desc=("The newest entries in my Letterboxd diary, scored where I scored "
+                        "them. " + TAGLINE),
                   p="./", path="", body=body)
 
 
-def page_about(films, profile, ratings):
-    rated = [f for f in films if f["rating"]]
-    five = sum(1 for f in films if f["rating"] == 5)
-    reviews = sum(1 for f in films if f["review"])
-    liked_only = sum(1 for f in films if f["rating"] is None and f.get("liked"))
-    reviewed_only = sum(1 for f in films
-                        if f["rating"] is None and not f.get("liked") and f.get("review"))
-    unscored = sum(1 for f in films
-                   if f["rating"] is None and not f.get("liked") and not f.get("review"))
-    body = f"""<p class="top"><a href="../">← the manifest</a><span class="selfurl">about</span></p>
+def page_about(feed, films, profile):
+    items = feed["items"]
+    rated = sum(1 for f in items if f.get("rating"))
+    body = f"""<p class="top"><a href="../">← the films log</a><span class="selfurl">about</span></p>
 <div class="doc">
   <section>
     <h2>What this is</h2>
-    <p>{len(films)} films I have watched. {len(rated)} carry a score of mine and {five} of those
-       are five stars. {liked_only} I liked without scoring, {reviewed_only} I wrote about without
-       scoring, and the other {unscored} I simply watched. {e(TAGLINE)}</p>
+    <p>The newest entries of my Letterboxd diary, newest first, mirrored from Letterboxd's own
+       feed every time this site is built. {len(items)} of them today, {rated} carrying a score. Everything
+       I have watched, scored and written about lives at
+       <a href="{e(LETTERBOXD)}">letterboxd.com/noahisarider</a>, which is the real list;
+       the page you are on is the last page of it.</p>
     <p>{e(profile['bio'])}</p>
   </section>
   <section>
     <h2>How a film gets in</h2>
     <ul>
-      <li>I watched it. That is the only rule, which makes this a log rather than a selection.</li>
+      <li>I log it on Letterboxd. That is the only rule, and nothing is chosen by hand here.</li>
       <li>The stars, the <span class="k">liked</span> and the notes are mine, and they are missing
         where I did not give them.</li>
-      <li>Director, country and length come from Wikidata, and stay blank when there is no clean
-        match rather than being guessed.</li>
+      <li>The feed is asked for a fresh answer on every build, so a film shows up the day
+        Letterboxd publishes it — no export, no hand edit, no lag beyond the build itself.</li>
     </ul>
-    <p>Everything on this site comes out of my own Letterboxd export, watch dates included.</p>
   </section>
   <section>
     <h2>Reading it</h2>
     <ul>
-      <li>the number — position on the list, highest rated first</li>
+      <li>the number — position on the page, newest first</li>
       <li>the stars — my own score: {stars(5)}, {stars(4.5)}, {stars(4)}, {stars(3.5)}, {stars(3)}</li>
       <li><span class="k">liked</span> — liked on Letterboxd without giving it a score</li>
-      <li>neither stars nor <span class="k">liked</span> — I watched it and left no score</li>
+      <li>the date — when I watched it, or when it was logged if there is no watch date</li>
       <li>the blue address on each line — that film's page on Letterboxd, spelled out</li>
     </ul>
   </section>
   <section>
     <h2>About the site</h2>
     <p>One column of type, no rules, no boxes, no images, and no colour except the links, which
-       are blue because that is what links are. It is a static page built from a single JSON file
-       and published on sourcehut pages. The fonts are served from this domain, so loading a page
-       asks nobody else for anything.</p>
-    <p>Film metadata (director, country, length) is matched against Wikidata and left blank when
-       there is no clean match, rather than guessed. The scores and the notes are mine, which is to
-       say they are opinions, and you are allowed to disagree with them loudly. A few notes were
-       written in Chinese and are translated here, with the originals kept in films.json.</p>
+       are blue because that is what links are. It is a static page built from one snapshot of
+       the feed and published on sourcehut pages. The fonts are served from this domain, so
+       loading a page asks nobody else for anything.</p>
+    <p>The scores and the notes are mine, which is to say they are opinions, and you are allowed
+       to disagree with them loudly. Reviews written in Chinese are translated to English in
+       the feed, as they are on Letterboxd.</p>
   </section>
   <section>
     <h2>Where to find things</h2>
     <ul>
       <li><a href="{e(LETTERBOXD)}">Letterboxd</a> — everything I have watched</li>
+      <li><a href="../manifest/">the manifest</a> — the earlier full list: {len(films)} films with
+        credits from Wikidata, frozen on 22 november 2026</li>
       <li><a href="{e(REPO)}">Source repository</a> — this site, and the list as one JSON file</li>
-      <li><a href="../films.json">films.json</a> — the whole manifest, machine-readable</li>
+      <li><a href="../films.json">films.json</a> — that manifest, machine-readable</li>
     </ul>
   </section>
 </div>
 {footer('../')}"""
     return layout(title="About — MAYDAY",
-                  desc="What this films manifest is, how a film gets on it, and how the site is built.",
+                  desc="What this films log is, where the feed comes from, and how the site is built.",
                   p="../", path="about/", body=body)
 
 
@@ -261,6 +322,8 @@ def page_404(films, profile, ratings):
 def main():
     data = json.load(open(DATA, encoding="utf-8"))
     films, profile, ratings = data["films"], data["profile"], data["ratings"]
+    feed = (json.load(open(FEED, encoding="utf-8")) if os.path.exists(FEED)
+            else {"items": [], "fetched": date.today().isoformat()})
 
     if os.path.isdir(SRC):
         shutil.rmtree(SRC)
@@ -275,11 +338,20 @@ def main():
         os.makedirs(os.path.dirname(full), exist_ok=True)
         open(full, "w", encoding="utf-8").write(text)
 
-    w("index.html", page_index(films, profile, ratings))
-    w("about/index.html", page_about(films, profile, ratings))
+    has_feed = bool(feed["items"])
+    w("index.html", page_feed(feed) if has_feed else page_manifest(films, profile, ratings))
+    w("about/index.html", page_about(feed, films, profile))
     w("404.html", page_404(films, profile, ratings))
-
+    if has_feed:
+        # the full manifest is no longer the front page; the last export of it stays
+        # readable, frozen, one directory down
+        w("manifest/index.html", page_manifest(films, profile, ratings, sub=True))
+        w("manifest/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          f"  <url><loc>{SITE_URL}/manifest/</loc></url>\n</urlset>\n")
     urls = [f"{SITE_URL}/", f"{SITE_URL}/about/"]
+    if has_feed:
+        urls.append(f"{SITE_URL}/manifest/")
     w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"  <url><loc>{e(u)}</loc></url>\n" for u in urls) + "</urlset>\n")
@@ -294,9 +366,14 @@ def main():
     pages = sum(len(fs) for _, _, fs in os.walk(SRC))
     size = sum(os.path.getsize(os.path.join(d, f))
                for d, _, fs in os.walk(SRC) for f in fs)
-    print(f"built {pages} files, {size/1024:.0f} KiB into {SRC} "
-          f"({len(films)} films on one page, {sum(1 for f in films if f.get('review'))} reviews, "
-          f"index + about only)")
+    if has_feed:
+        print(f"built {pages} files, {size/1024:.0f} KiB into {SRC} "
+              f"({len(feed['items'])} entries from letterboxd, fetched {feed['fetched']}; "
+              f"frozen manifest of {len(films)} films at /manifest/)")
+    else:
+        print(f"built {pages} files, {size/1024:.0f} KiB into {SRC} "
+              f"({len(films)} films on one page, {sum(1 for f in films if f.get('review'))} reviews, "
+              f"index + about only)")
 
 
 if __name__ == "__main__":

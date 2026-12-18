@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-22",
+  "updated": "2026-12-18",
   "name": "noahisarider",
   "sections": [
     {
@@ -25,6 +25,7 @@
     { "label": "goodreads", "href": "https://www.goodreads.com/ratkingsyndrome" },
     { "label": "record.club", "href": "https://record.club/noahisarider" },
     { "label": "letterboxd", "href": "https://letterboxd.com/noahisarider/" },
+    { "label": "steam", "href": "https://steamcommunity.com/id/NoahIsARider/" },
     { "label": "sr.ht", "href": "https://sr.ht/~noahisarider/" }
   ],
   "changelog": [
@@ -36,6 +37,7 @@
     { "date": "2026-10-30", "note": "nymph is now the games shelf" },
     { "date": "2026-11-01", "note": "watching You Can See Everything, listening to Wallsocket" },
     { "date": "2026-11-10", "note": "two more games on the nymph shelf, Hades and Inscryption" },
-    { "date": "2026-11-22", "note": "fresh exports folded into every shelf, and MAYDAY is now the whole watch log, two hundred and ninety eight films, scored where I scored them" }
+    { "date": "2026-11-22", "note": "fresh exports folded into every shelf, and MAYDAY is now the whole watch log, two hundred and ninety eight films, scored where I scored them" },
+    { "date": "2026-12-18", "note": "the four shelves are feeds now: books from Goodreads, films from Letterboxd, records from record.club, games from Steam, refreshed by the build instead of by hand" }
   ]
 }

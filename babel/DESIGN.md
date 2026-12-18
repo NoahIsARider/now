@@ -36,7 +36,10 @@ Tower of Babel. 砖，泥，低语。密到喘不过气的小字排满整个页�
 
 ## Layout
 
-- 单栏 720px，序号 3.4ch
+- Single column 720px, index column 3.4ch
+- The index is a feed now: the newest books on the Goodreads read shelf, from the shelf
+  widget, with a line above the list sending the reader to the full shelf on Goodreads.
+  The shape of a row is unchanged — number, blackletter title, stars, author.
 - 书标题链接 Goodreads `https://www.goodreads.com/book/show/<BookId>`
 - 右侧 star 评分（zero → 无星）
 - meta：author · year

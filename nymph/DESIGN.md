@@ -90,8 +90,11 @@ There is no accent colour. Emphasis comes from size and weight, never hue.
   in full ink and the other at hairline weight. The choice is remembered in
   localStorage, and the system preference decides only until the reader chooses.
 - No second typeface family as display; no thin weights.
-- No scores, stars, percentages or "hours played" figures. The shelf is a set
-  of notes, not a leaderboard.
+- No scores, stars or percentages. Hours played and the last-played date are now facts
+  in the kicker, because the shelf is the Steam library and that is what Steam knows;
+  the list stays alphabetical and is never sorted by playtime, so it reads as a shelf
+  and not a leaderboard. A game Noah wrote a note for still carries that note, and a
+  game he never wrote about carries none.
 - No CJK characters anywhere in output.
 - Never invent an entry; every game on the page comes from `data/games.json`.
 
