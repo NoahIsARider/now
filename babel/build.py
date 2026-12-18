@@ -182,13 +182,12 @@ def page_feed(feed):
                 f'{meta_html}</div></div>')
 
     rows_html = "\n".join(entry(i, b) for i, b in enumerate(items, start=1))
-    where = (f'the whole shelf lives on '
-             f'<a href="{e(GOODREADS)}">goodreads.com/ratkingsyndrome</a>')
+    where = (f'<a href="{e(GOODREADS)}">goodreads.com/ratkingsyndrome</a> · every book I have read')
     body = f"""
 <header class="mast">
   <p class="mark">{MARK}</p>
   <p class="where">{where}</p>
-  <p class="stamp">the newest {len(items)} on the read shelf, most recent first ·
+  <p class="stamp">the newest {len(items)} on the read shelf ·
   refreshed {e(pretty_date(feed['fetched']))}</p>
 </header>
 <div id="list" class="list">{rows_html}</div>

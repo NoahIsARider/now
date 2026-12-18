@@ -201,10 +201,8 @@ def page_feed(feed):
     <p>{e(TAGLINE_B)}</p>
   </div>
   <p class="verdict">{e(VERDICT)}</p>
-  <p class="stats">The newest activity on my record.club log. The whole log lives at
-  <a href="{e(RECORDCLUB)}">record.club/noahisarider</a>, and what is playing lately at
-  <a href="{e(LASTFM)}">last.fm/user/NoahIsARider</a>.
-  Refreshed {e(pretty_date(feed['fetched']))}.</p>
+  <p class="stats"><a href="{e(RECORDCLUB)}">record.club/noahisarider</a> · the whole log<br>
+  <a href="{e(LASTFM)}">last.fm/user/NoahIsARider</a> · what is playing</p>
 </header>
 <ol class="entries">
 {chr(10).join(entries)}

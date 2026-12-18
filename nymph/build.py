@@ -22,6 +22,7 @@ DATA = os.path.join(HERE, "data", "games.json")
 FEED = os.path.normpath(os.path.join(HERE, "..", "feeds", "nymph.json"))
 ASSETS = os.path.join(HERE, "assets")
 STEAM = "https://steamcommunity.com/id/NoahIsARider/"
+ITCH = "https://noahisarider.itch.io/"
 
 SITE_URL = os.environ.get("SITE_URL", "https://noahisarider.srht.site")
 BASE = SITE_URL.rstrip("/") + "/nymph"
@@ -88,6 +89,7 @@ def footer(depth):
             f'<a href="https://record.club/noahisarider">record.club</a>'
             f'<a href="https://letterboxd.com/noahisarider/">letterboxd</a>'
             f'<a href="https://steamcommunity.com/id/NoahIsARider/">steam</a>'
+            f'<a href="https://noahisarider.itch.io/">itch.io</a>'
             f'<a href="https://sr.ht/~noahisarider/">sr.ht</a>'
             f'</footer>')
 
@@ -184,7 +186,8 @@ def page_feed(feed, notes, statement):
   <p class="kicker">{kicker}</p>
   <h1 class="title">{e(st["title"])}</h1>
   <p class="lede">{e(st["lede"])}</p>
-  <p class="where"><a href="{e(STEAM)}">steamcommunity.com/id/NoahIsARider</a><span class="sep">/</span>{len(games)} games in the library<span class="sep">/</span>refreshed {e(pretty_date(feed["fetched"]))}</p>
+  <p class="where"><a href="{e(ITCH)}">noahisarider.itch.io</a> · games I made</p>
+  <p class="where"><a href="{e(STEAM)}">steamcommunity.com/id/NoahIsARider</a> · games I own</p>
 </section>'''
 
     rows = []

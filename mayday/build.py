@@ -229,10 +229,7 @@ def page_feed(feed):
     body = f"""<header class="mast">
   <h1 class="mark">MAYDAY</h1>
   <p class="quote">{e(TAGLINE)}</p>
-  <p class="stats">The newest entries from my Letterboxd diary, newest first. Everything I
-  have watched, scored and written about lives at
-  <a href="{e(LETTERBOXD)}">letterboxd.com/noahisarider</a>.
-  Refreshed {e(pretty_date(feed['fetched']))}.</p>
+  <p class="stats"><a href="{e(LETTERBOXD)}">letterboxd.com/noahisarider</a> · everything I have watched</p>
 </header>
 <ol class="entries">
 {chr(10).join(entries)}
